@@ -405,11 +405,7 @@ class HisenseAC : public esphome::Component, public esphome::climate::Climate {
         break;
     }
 
-    if (this->swing_mode.has_value()) {
-      this->ac_->setSwing(this->swing_mode == esphome::climate::CLIMATE_SWING_VERTICAL);
-    } else {
-      this->ac_->setSwing(false);
-    }
+    this->ac_->setSwing(this->swing_mode == esphome::climate::CLIMATE_SWING_VERTICAL);
   }
 
   void control(const esphome::climate::ClimateCall &call) override {
