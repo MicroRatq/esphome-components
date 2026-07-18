@@ -322,7 +322,7 @@ class HisenseAC : public esphome::Component, public esphome::climate::Climate {
     traits.add_supported_swing_mode(esphome::climate::CLIMATE_SWING_OFF);
     traits.add_supported_swing_mode(esphome::climate::CLIMATE_SWING_VERTICAL);
 
-    traits.set_visual_max_temperature(kKelon168MaxTemp);
+    traits.set_visual_max_temperature(30);
     traits.set_visual_min_temperature(kKelon168MinTemp);
     traits.set_visual_temperature_step(1);
 
@@ -361,7 +361,7 @@ class HisenseAC : public esphome::Component, public esphome::climate::Climate {
     }
 
     if (this->mode != esphome::climate::CLIMATE_MODE_AUTO) {
-      this->ac_->setTemp(static_cast<uint8_t>(this->target_temperature));
+      this->ac_->setTemp(static_cast<uint8_t>(std::min(this->target_temperature, 30.0f)));
     }
 
     switch (this->fan_mode.value_or(esphome::climate::CLIMATE_FAN_AUTO)) {
