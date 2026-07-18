@@ -53,11 +53,7 @@ class HisenseAC : public esphome::Component, public esphome::climate::Climate {
 
     this->initialize_rmt_();
 
-    uint8_t raw[kKelon168StateLength];
-    memcpy(raw, this->ac_->getRaw(true), kKelon168StateLength);
-
-    uint8_t tx_raw[kKelon168StateLength];
-    this->bit_reverse_frame_(raw, tx_raw, kKelon168StateLength);
+    const uint8_t *raw = this->ac_->getRaw(true);
 
     if (!this->rmt_available_) {
       ESP_LOGE("DEBUG", "RMT TX unavailable; IR send skipped");
@@ -65,7 +61,7 @@ class HisenseAC : public esphome::Component, public esphome::climate::Climate {
       return;
     }
 
-    this->send_via_rmt_(tx_raw, kKelon168StateLength);
+    this->send_via_rmt_(raw, kKelon168StateLength);
     this->light_pending_ = false;
   }
 
@@ -102,21 +98,6 @@ class HisenseAC : public esphome::Component, public esphome::climate::Climate {
     symbol.level1 = level1;
     symbol.duration1 = duration1;
     symbols.push_back(symbol);
-  }
-
-  uint8_t bit_reverse_byte_(uint8_t value) {
-    uint8_t reversed = 0;
-    for (uint8_t bit = 0; bit < 8; bit++) {
-      reversed = static_cast<uint8_t>((reversed << 1) | (value & 0x01));
-      value >>= 1;
-    }
-    return reversed;
-  }
-
-  void bit_reverse_frame_(const uint8_t *src, uint8_t *dst, size_t size) {
-    for (size_t i = 0; i < size; i++) {
-      dst[i] = this->bit_reverse_byte_(src[i]);
-    }
   }
 
   void build_section_symbols_(const uint8_t *data, size_t size, bool has_header,
